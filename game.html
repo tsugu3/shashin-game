@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>笑ってと言わないで</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16182a;--wall:#33395a;--gold:#f3c77a;--coral:#ff7a6b;--ink:#2b2433;--paper:#fffaf3;--mute:#7a6f80}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden;height:100vh;height:100dvh;display:flex;justify-content:center}
+.game{width:100%;max-width:560px;display:flex;flex-direction:column;height:100%;position:relative}
+.stage{position:relative;flex:1 1 auto;min-height:130px;overflow:hidden;background:#2b2f45}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+#chr{position:absolute;left:50%;bottom:-3%;height:94%;width:auto;transform:translateX(-50%);filter:drop-shadow(0 10px 18px #0006)}
+#chrG{transform-origin:150px 340px;animation:breath 4s ease-in-out infinite}
+#pimg{position:absolute;inset:0;background-repeat:no-repeat;display:none;transform-origin:50% 100%;animation:breath2 4s ease-in-out infinite}
+@keyframes breath2{50%{transform:scale(1.006)}}
+.img #pimg{display:block}.img #chr{display:none}
+.pol .ph{width:100%;aspect-ratio:1;background-size:400% 200%;background-repeat:no-repeat;border-radius:1px}
+@keyframes breath{50%{transform:scale(1.008,.995)}}
+.meter{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:3}
+.meter b{white-space:nowrap;font-weight:700;text-shadow:0 1px 4px #0008}
+.bar{flex:1;height:12px;border-radius:99px;background:#0005;border:1px solid #fff4;overflow:hidden}
+.bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#ffb3a8,var(--coral));border-radius:99px;transition:width .8s}
+.pre .meter,.adv .meter,.adv .delta,.shooting .meter,.shooting .mode{display:none}
+.mode{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#0007;padding:2px 10px;border-radius:99px;z-index:3;display:none}
+.adv .mode{display:block}
+.delta{position:absolute;top:44px;right:16px;font-weight:700;font-size:15px;padding:2px 12px;border-radius:99px;opacity:0;z-index:3}
+.delta.show{animation:pop 1.6s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+.up{background:#5b6f9e}.down{background:var(--coral)}
+.vf{position:absolute;inset:0;z-index:2;pointer-events:none;display:none;font-family:ui-monospace,Menlo,monospace}
+.shooting .vf{display:block}
+.vf .g{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(33.3% - .5px),#fff4 calc(33.3% - .5px),#fff4 calc(33.3% + .5px),transparent calc(33.3% + .5px),transparent calc(66.6% - .5px),#fff4 calc(66.6% - .5px),#fff4 calc(66.6% + .5px),transparent calc(66.6% + .5px)),linear-gradient(transparent calc(33.3% - .5px),#fff4 calc(33.3% - .5px),#fff4 calc(33.3% + .5px),transparent calc(33.3% + .5px),transparent calc(66.6% - .5px),#fff4 calc(66.6% - .5px),#fff4 calc(66.6% + .5px),transparent calc(66.6% + .5px))}
+.vf .af{position:absolute;left:50%;top:36%;width:96px;height:96px;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:4px;opacity:.9;transition:border-color .1s}
+.vf .af.ok{border-color:#5cf08a}
+.vf .tl{position:absolute;top:10px;left:12px;font-size:12px;text-shadow:0 1px 3px #000}
+.vf .bt{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;padding:8px 10px;background:#000b;font-size:13px;font-variant-numeric:tabular-nums}
+.vf .bt b{color:var(--gold)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
+.flash.go{animation:fl .35s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.title{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(#16182acc,#16182af2)}
+.title h1{font:700 clamp(32px,9vw,46px)/1.15 "Kaisei Decol",serif;margin:0 0 8px;color:var(--gold);text-wrap:balance}
+.title p{margin:0 0 16px;color:#e9e3f3;max-width:30em;font-size:15px}
+.modes{display:grid;gap:10px;width:min(100%,340px)}
+.modes button small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.box{flex:none;max-height:80%;overflow-y:auto;background:var(--paper);color:var(--ink);padding:10px 14px calc(34px + env(safe-area-inset-bottom));border-top:4px solid var(--gold);position:relative}
+.tm{position:absolute;top:-4px;left:0;height:4px;background:var(--coral);width:100%;transform-origin:left;opacity:0;transition:opacity .2s}.tm.on{opacity:1}
+.choices .ch{animation:chin .3s ease-out both}@keyframes chin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.name{display:inline-block;background:var(--wall);color:#fff;font-weight:700;font-size:13px;padding:2px 12px;border-radius:99px;margin-bottom:4px}
+.nar{color:var(--mute);font-size:14px;line-height:1.55;margin:0 0 4px}
+.line{font-size:16px;line-height:1.6;min-height:3.2em;margin:0 0 8px;white-space:pre-wrap;cursor:pointer}
+.choices{display:grid;gap:6px}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 16px;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.ch{background:#fff;border:2px solid #e5dbe8;text-align:left;font-size:14.5px;line-height:1.4;padding:6px 12px;min-height:44px;border-radius:12px;transition:transform .15s,border-color .15s}
+.ch:hover{border-color:var(--coral);transform:translateX(3px)}
+.ch:disabled{opacity:.45;transform:none;cursor:default}
+.ch.picked{border-color:var(--coral);opacity:1;background:#fff1ee}
+.go{background:var(--coral);color:#fff;padding:12px 28px;font-size:17px}
+.go2{background:#fff;color:var(--ink)}
+.memo{background:#f3eef7;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.65}
+.memo strong{color:#8a4a62;display:block;font-size:13px;margin-bottom:2px}
+.memo em{display:block;font-style:normal;font-weight:700;margin-top:4px;color:#8a4a62}
+.shutter{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px}
+.sbtn{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#d9d4dc);border:6px solid #222;box-shadow:0 0 0 4px #888,0 8px 18px #0004;font-size:15px}
+.sbtn:active{transform:scale(.95)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.pols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.pol{background:#fff;padding:6px 6px 8px;border-radius:3px;box-shadow:0 4px 12px #0003;text-align:center;font-size:13px;position:relative}
+.pol:nth-child(1){transform:rotate(-3deg)}.pol:nth-child(3){transform:rotate(2.5deg)}
+.pol svg{display:block;width:100%;aspect-ratio:1;background:#3b4060;border-radius:1px}
+.pol .dt{position:absolute;right:9px;top:calc(100% - 44px);font:700 10px ui-monospace,monospace;color:#ff9b3d;text-shadow:0 0 2px #000}
+.pol .empty{aspect-ratio:1;background:#e9e3ea;display:grid;place-items:center;color:var(--mute)}
+.pol span{display:block;margin-top:4px;font-weight:700;white-space:nowrap}
+.rank{font:700 30px/1.1 "Kaisei Decol",serif;color:#8a4a62;margin:0 0 4px}
+.res{position:absolute;inset:0;z-index:10;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+.res[hidden],.modal[hidden]{display:none}
+.res .pg{flex:1;overflow-y:auto;padding:18px 18px 8px;font-size:15px;line-height:1.75}
+.res .pg p{margin:0 0 12px}
+.res nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(30px + env(safe-area-inset-bottom));border-top:1px solid #eadfe6}
+.nb{background:#f3eef7}.nb:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:#dccfd8}.dots i.on{background:var(--coral)}
+.kick{font-size:13px;font-weight:700;color:#8a4a62;margin:0 0 8px}
+.res h2{font:700 26px/1.25 'Kaisei Decol',serif;margin:0 0 12px;text-wrap:balance}
+.res h3{font-size:15px;margin:16px 0 6px;color:#8a4a62}
+.res ul{margin:0 0 14px;padding-left:1.2em}.res li{margin-bottom:4px}
+.sub{font-size:13px;color:var(--mute);margin:0 0 2px!important}
+.say{font-weight:700;font-size:16px}
+.stat{font-size:13px;color:var(--mute)}
+.words{background:#fff1ee;border-left:4px solid var(--coral);padding:10px 12px;border-radius:0 10px 10px 0;font-weight:700}
+blockquote{margin:0 0 8px;padding:10px 12px;background:#f3eef7;border-radius:10px;font-weight:700}
+blockquote.ng{background:#eef0f5;color:#4a4f66}
+.alt{background:#f2f7f4;padding:10px 12px;border-radius:10px;font-size:14px}
+.shbtn{width:100%;background:var(--wall);color:#fff;margin-top:2px}
+.modal{position:absolute;inset:0;z-index:20;background:#0b0c16f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.modal img{max-width:100%;max-height:62%;border-radius:8px;box-shadow:0 10px 30px #000a}
+.modal p{margin:0;font-size:13px;color:#d9d3e3;text-align:center}
+.modal .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+.stamps{display:flex;gap:6px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.st{width:58px;text-align:center;font-size:11px;line-height:1.3;color:#cfc8dc;font-weight:700}
+.st i{display:block;width:52px;height:52px;margin:0 auto 3px;border-radius:50%;border:2px dashed #fff6;background-color:#3b4060;background-repeat:no-repeat;position:relative;filter:grayscale(1) brightness(.55);font-style:normal;line-height:48px;font-size:18px;color:#fff}
+.st.on i{filter:none;border:2px solid var(--coral)}
+.st.on i::after{content:'S';position:absolute;right:-7px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font:700 14px/22px 'Kaisei Decol',serif;transform:rotate(-14deg);box-shadow:0 2px 6px #0006}
+.st.new i{animation:stampin .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampin{0%{transform:scale(2.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.st b{display:block;font-size:10px;color:#9a93ad;font-weight:500}
+.rally{font-size:13px;color:#e9e3f3;margin:0 0 6px!important}
+.res .st{color:var(--ink)}.res .st i{border-color:#cdbfd0}.res .st b{color:var(--mute)}
+.res .rally{color:#8a4a62;font-weight:700}
+.comp{background:linear-gradient(135deg,#fff1ee,#fdf3d8);border:2px solid var(--gold);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:700;text-align:center}
+.sign-t #pimg{animation:exhale .7s ease-out}
+@keyframes exhale{0%{transform:none;filter:none}45%{transform:translateY(5px) scale(.993);filter:brightness(1.08) saturate(1.1)}100%{transform:translateY(3px);filter:brightness(1.04)}}
+.sign-f #pimg{animation:jolt .35s ease-out}
+@keyframes jolt{0%{transform:none}35%{transform:translateY(-6px) scale(1.01);filter:brightness(.95) hue-rotate(-8deg)}100%{transform:none}}
+.stage .glow2{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(ellipse at 50% 38%,#fff4d680,transparent 55%);transition:opacity .25s}
+.sign-t .glow2{opacity:1}
+.modes .kbtn{min-height:40px;font-size:14px;background:#ffffff1f;color:#e9e3f3}
+.load{font-size:13px;color:#cfc8dc;margin:10px 0 0!important}
+.chal{background:#fff1;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:14px!important;color:#fff!important;line-height:1.6}
+.kar{position:absolute;inset:0;z-index:15;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+.kar[hidden]{display:none}
+.kar .pg{flex:1;overflow-y:auto;padding:16px 16px 8px;font-size:14px;line-height:1.7}
+.kar nav{flex:none;padding:10px 14px calc(26px + env(safe-area-inset-bottom));border-top:1px solid #eadfe6;display:flex;justify-content:center}
+.kc{border:1px solid #eadfe6;border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#fff}
+.kc h3{margin:0 0 4px!important;font-size:16px;color:#8a4a62;display:flex;align-items:center;gap:8px}
+.kc h3 i{width:40px;height:40px;border-radius:50%;flex:none;background-color:#ddd;background-repeat:no-repeat}
+.kc .meta{font-size:12px;color:var(--mute);margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.chips span{font-size:12px;padding:2px 8px;border-radius:99px;background:#f3eef7;color:#9a93ad}
+.chips .g2{background:#ffe3dd;color:#b4473a;font-weight:700}.chips .g1{background:#fff1ee;color:#8a4a62}.chips .b{background:#e6e9f2;color:#4a4f66;font-weight:700}
+.kc ul{margin:0;padding-left:1.1em;font-size:13px}.kc li.no{color:#b9b0c2}
+.kc .tip{font-size:13px;background:#f6f2f8;border-radius:8px;padding:6px 8px;margin:6px 0 0}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.cmp>div{background:#fff;border-radius:10px;padding:8px;box-shadow:0 3px 10px #0002;text-align:center;font-size:12.5px;line-height:1.5}
+.cmp .ph{width:100%;aspect-ratio:1;background-size:400% 200%;background-repeat:no-repeat;border-radius:4px;margin-bottom:4px;background-color:#e9e3ea}
+.cmp b{display:block;color:#8a4a62;font-size:12px}
+.cmp q{display:block;quotes:none;font-weight:700;margin-top:4px;text-align:left}
+.dare{background:linear-gradient(135deg,#fff1ee,#f3eef7);border:2px dashed var(--coral);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:13.5px}
+.dare button{width:100%;margin-top:6px}
+@media(prefers-reduced-motion:reduce){#chrG{animation:none}.delta.show,.flash.go{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="game" id="game">
+<div class="stage" id="stage"><div class="glow2"></div>
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="bd" cx="52%" cy="42%" r="65%"><stop offset="0" stop-color="#7a7f96"/><stop offset=".55" stop-color="#4c516b"/><stop offset="1" stop-color="#23263a"/></radialGradient>
+<linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a4f68"/><stop offset="1" stop-color="#1c1f30"/></linearGradient>
+<linearGradient id="sbx" x1="0" x2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#e9e3d2"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+<radialGradient id="rf" cx="40%" cy="40%"><stop offset="0" stop-color="#fff2c8"/><stop offset="1" stop-color="#c9a65a"/></radialGradient>
+</defs>
+<rect width="400" height="300" fill="url(#bd)"/>
+<path d="M0 232 Q200 222 400 232 V300 H0Z" fill="url(#fl)"/>
+<ellipse cx="200" cy="258" rx="130" ry="12" fill="#0005"/>
+<circle cx="60" cy="110" r="120" fill="url(#glow)"/>
+<g transform="rotate(-12 50 100)"><rect x="8" y="48" width="78" height="104" rx="3" fill="#1a1a22"/><rect x="13" y="53" width="68" height="94" rx="2" fill="url(#sbx)"/></g>
+<path d="M54 152 L50 262 M50 262 L34 284 M50 262 L64 284 M50 262 L50 286" stroke="#14151d" stroke-width="3" fill="none"/>
+<ellipse cx="358" cy="150" rx="26" ry="44" fill="url(#rf)" opacity=".85"/>
+<path d="M358 194 L360 270 M360 270 L346 288 M360 270 L374 288" stroke="#14151d" stroke-width="3" fill="none"/>
+</svg>
+<div id="pimg" role="img" aria-label="お客さん"></div><svg id="chr" viewBox="0 0 300 340" aria-label="お客さん"><g id="chrG"></g></svg>
+<div class="meter"><b>心のひらき</b><div class="bar"><i id="bar"></i></div></div>
+<div class="mode">上級モード</div>
+<div class="delta" id="delta"></div>
+<div class="vf"><div class="g"></div><div class="af" id="af"></div><div class="tl">AF-S ● ▮▮▮</div><div class="bt"><span>1/160</span><span>F2.8</span><span>ISO 400</span><span id="info"></span></div></div>
+<div class="flash" id="flash"></div>
+<div class="title" id="title">
+<h1>笑ってと言わないで</h1>
+<p>あなたはカメラマン。誰が来るかは、ドアが開くまでわからない。言葉で緊張をほどいて、素顔の一枚を撮ろう。</p>
+<p class="rally" id="rally"></p><div class="stamps" id="stampsT"></div>
+<p class="chal" id="chal" hidden></p>
+<div class="modes">
+<button class="go" id="startN">初級モード<small>心のひらきゲージと写心メモつき・15秒で選ぶ</small></button>
+<button class="go go2" id="startA">上級モード<small>ゲージもメモもなし・10秒で選ぶ</small></button>
+<button class="nb kbtn" id="kbtn">写心カルテを見る</button>
+</div>
+<p class="load" id="load">読み込み中……</p>
+</div>
+</div>
+<div class="res" id="res" hidden></div>
+<div class="modal" id="modal" hidden></div>
+<div class="kar" id="kar" hidden></div>
+
+<div class="box" id="box">
+<span class="name">写心ゲーム</span>
+<p class="line">選んだ言葉で、相手の表情は変わる。<br>同じ一言でも、人によって響き方はちがう。</p>
+</div>
+</div>
+<script>window.GAME_IMG={"y": "https://utagesystem.s3.ap-northeast-1.amazonaws.com/mEnyc92t2VWq/Z9hPNMkRCJ7aGtleNZzylMddnWpZegja4g1VByKQ.jpg", "m": "https://utagesystem.s3.ap-northeast-1.amazonaws.com/mEnyc92t2VWq/zuLLk2cPuYmyVlcaLecKhyRUH3hA9AiOg9PNgJVt.jpg", "s": "https://utagesystem.s3.ap-northeast-1.amazonaws.com/mEnyc92t2VWq/JaQSbQMEyVSHCe9CvbxdGnWZnRh4fdrLBi034W9S.jpg", "k": "https://utagesystem.s3.ap-northeast-1.amazonaws.com/mEnyc92t2VWq/MmTP8RscA0YGGOvFyfpmTDs9Tb8DnUSk2af6Oalv.jpg", "w": "https://utagesystem.s3.ap-northeast-1.amazonaws.com/mEnyc92t2VWq/qX8qomOxEc2pEi6k3cgtWhimYAhOz3P4dpCgH9mb.jpg"};window.GAME_PAGES={"y": ["https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/y0.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/y1.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/y2.js"], "m": ["https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/m0.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/m1.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/m2.js"], "s": ["https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/s0.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/s1.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/s2.js"], "k": ["https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/k0.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/k1.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/k2.js"], "w": ["https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/w0.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/w1.js", "https://raw.githubusercontent.com/tsugu3/shashin-game/main/data/w2.js"]};window.GA_ID='G-T6D8GZREDJ';</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GD=window.GD=window.GD||{};
+const TYPES={
+kiza:{n:'相手に興味を向ける力',why:'機材や実績の話をしたくなるのは、どこかで自信がないから。腕を認めてもらえれば選ばれる、と思っているんだよね。でも、お客さんが写真を頼むかどうかを決めるのは、レンズの値段でも撮影歴でもない。この人なら、私のことをわかってくれそう。その感覚だけなんだよ。話の主語が僕になった瞬間、お客さんは置いていかれる。主語をあなたに戻すだけで、同じ腕のまま、選ばれ方はがらっと変わる。',how:['自分の話をしたくなったら、その一言を質問に変える','機材や実績は、聞かれたときだけ短く答える','撮影前の会話は、相手7：自分3を目安にする'],words:'腕は、選ばれたあとに見てもらえばいい。'},
+shiji:{n:'委ねる力',why:'指示を出したくなるのは、いい写真を撮らなきゃという責任感の裏返し。その気持ちは、すごくわかる。でも、顎の角度も目線も完璧に決めた写真ほど、本人は自分じゃないと感じるんだよね。撮影は共同作業で、エネルギーはカメラマン4に被写体6。主役の6を引き出すには、こっちが決めすぎないこと。待つのは不安だけど、その不安ごと引き受けられるカメラマンが、選ばれていく。',how:['ポーズの指示を一つ減らして、問いかけを一つ増やす','撮りたい表情は言葉で頼まず、会話でその気持ちに連れていく','シャッターを切らない時間を、怖がらない'],words:'決めない勇気が、いちばんの演出になる。'},
+kyori:{n:'心地いい距離をつくる力',why:'フランクに接すれば打ち解けられる。そう思っているおじさんは多い。でも女性のお客さん、特に撮られ慣れていない人にとって、初対面のタメ口や断りのない接触は、それだけで警戒の理由になる。しかも彼女たちは、嫌だったと口には出さない。何も言わずに、次から頼まなくなるだけ。だからこそ、安心できる距離を守れるカメラマンは、それだけで紹介される。親しみは、こっちが詰めるものじゃなくて、相手が近づいてきてくれるものなんだよね。',how:['相手が崩すまで、敬語を崩さない','髪や服に触れたいときは、まず言葉で伝えて本人に直してもらう','家族や恋愛の話は、本人が話しはじめるまで踏み込まない'],words:'安心は、最高のサービスになる。'},
+homme:{n:'本質を見つける力',why:'褒めれば喜ぶ。たしかにそう。でも写真が苦手な人ほど、見た目を褒められると疑い深くなる。言われ慣れていないし、自分では信じていないから。届くのは、その人が選んだもの、大事にしてきたこと、話し方や在り方への言葉なんだよね。服の色を選んだ理由、家族のために積み上げた時間。そこを見つけて言葉にできるカメラマンは、本当に少ない。だからこそ、それができる人に、人は自分を任せたくなる。',how:['見た目を褒めたくなったら、その奥にある選択や理由を聞く','すごい、最高の代わりに、どこがどう変わったかを具体的に伝える','あるあるで括らず、その人だけの話として受け取る'],words:'見た目の奥にあるものを、言葉にしてあげて。'},
+oshi:{n:'引き出す力',why:'もっとこうしたほうがいい。カメラマン歴が長いほど、正解が見えてしまう。だから、つい先に答えを渡したくなるんだよね。でも、人から渡された正解では、人は変わらない。自分で気づいたことだけが、表情に出る。もっと自信を持ってと言うより、どうしてそう思うのと聞くほうが、ずっと遠くまで連れていける。主役は彼女で、カメラマンはその答えが出てくるのを待つ人なんだよ。',how:['アドバイスしたくなったら、まず一つ質問する','否定や心配の言葉は、打ち消さずに理由を聞く','本人が自分で答えを見つけたら、その言葉をそのまま返してあげる'],words:'答えは、いつも相手の中にある。'}
+};
+const PERFECT={n:'選ばれる在り方',why:'今回、やりがちな一言を一度も選ばなかった。聞く、待つ、具体的に見る、距離を守る。選ばれるカメラマンがやっていることは、実はこれだけなんだよね。ただ、ゲームでできることと、現場で毎回できることは違う。緊張しているお客さんを前にすると、人はつい自分を守る言葉を選んでしまう。どんな日でも、この在り方に戻ってこられるかどうか。それが口コミと紹介の差になっていく。',how:['撮影後に、今日いちばん響いた一言をメモしておく','うまくいかなかった撮影ほど、自分が話しすぎていなかったか振り返る','この在り方を、自分の言葉で発信してみる'],words:'在り方は、続けた人のものになる。'};
+const RANKS=[
+{min:100,maxT:15,rank:'S　写心家',ex:'real',note:'最高の変化は、写真が好きになることじゃない。私が嫌いじゃなくなること。今日のあなたは、シャッターを切る前に、もう彼女を変えていた。',close:'ゆみさんのこの一言が、この仕事のいちばんの報酬なんだよね。今日の感覚を、明日のお客さんにもそのまま持っていって。'},
+{min:85,maxT:100,rank:'A　いい一枚',ex:'real',note:'素の瞬間は、ちゃんと撮れた。ただ、彼女の緊張はまだ少し残っている。会話をもう一歩深められたら、もっと長く、もっと何度も、素顔が出てきたはず。',close:'素の瞬間は、ちゃんと来ていた。あとは会話をもう一歩深めるだけ。次はSを狙ってみて。'},
+{min:50,maxT:100,rank:'B　まあまあ',ex:'soft',note:'きれいには撮れている。でも、写っているのはまだ、カメラの前でがんばっている彼女。素の表情が出るほどには、心がほどけきっていなかった。',close:'きれいに撮る腕は、もうある。足りないのは、シャッターの前の時間だけ。そこが変われば、選ばれ方も変わる。'},
+{min:0,maxT:100,rank:'C　伸びしろ大',ex:'nervous',note:'緊張がほどけないままだと、素の瞬間はほとんど来ない。シャッターのタイミングの問題じゃない。勝負は、カメラを構える前の会話でもう決まっている。',close:'今日うまくいかなかったのは、腕のせいじゃない。言葉を一つ変えれば、結果はちゃんと変わる。もう一度、ゆみさんと話してみよう。'}
+];
+
+TYPES.miss={n:'相手を見分ける力',why:'よかれと思った一言が、この人には逆に働いた。待つ、明るく励ます、自分の話をする、段取りよく進める。どれも正しい技だけど、効くかどうかは相手で決まる。伸び悩むカメラマンほど、うまくいった型を誰にでも使ってしまうんだよね。型を増やすより、目の前の人がどんな人かを先に見る。それができる人に、お客さんは自分を任せたくなる。',how:['最初の5分は、相手の話す速さと温度を観察する','効いた一言は、どんな人に効いたかとセットで覚える','反応が薄いと感じたら、同じ技を重ねずに切り替える'],words:'正しい技より、合っている技。'};
+const EX={stiff:{i:0,label:'こわばり',score:0},nervous:{i:1,label:'不安げ',score:20},fake:{i:2,label:'作り笑い',score:10},neutral:{i:3,label:'ふつう',score:35},soft:{i:4,label:'ほころび',score:60},musing:{i:5,label:'ふとした素顔',score:85},real:{i:6,label:'素の笑顔',score:100}};
+const EXK=Object.keys(EX);
+const KIND_NAME={accept:'受け止める',ask:'問いかける',self:'自分の弱さを見せる',notice:'具体的に気づく',wait:'黙って待つ',shift:'意識をカメラから外す',show:'モニターを見せる',empathy:'気持ちに寄り添う',light:'明るく励ます',plan:'目的から段取る',humor:'冗談で和ませる'};
+const ORDER=['y','m','s','k','w'];
+const IMG=window.GAME_IMG||{};
+const store=(k,d)=>({get(){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}},set(v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}});
+const STS=store('shashin_stamps_v1',{}),KS=store('shashin_karte_v1',{});
+let STAMP=STS.get(),KAR=KS.get();
+const OK={};let CH=[];
+const S={t:80,i:0,log:[],flags:new Set(),shots:[],cur:'nervous',timer:null,loop:null,left:0,adv:false,ct:null,seed:0,path:[],first:null,chal:null};
+let C=null,scenes=[],rng=Math.random;
+const box=$('box'),stage=$('stage'),game=$('game');
+const clamp=v=>Math.max(0,Math.min(100,v));
+const mul32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+if(window.GA_ID&&!window.gtag){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);const sc=document.createElement('script');sc.async=1;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc)}
+const track=(ev,o)=>{try{const d=Object.assign({ch:C&&C.id,adv:S.adv?1:0},o||{});if(window.GAME_TRACK&&navigator.sendBeacon)navigator.sendBeacon(window.GAME_TRACK,JSON.stringify(Object.assign({ev},d)));if(window.gtag)gtag('event','shashin_'+ev,d)}catch(e){}};
+function kindOf(c){if(c.k)return c.k;if(c.g)return c.g;const t=c.t||'';
+if(/待|うなずいて|間をおいて/.test(t))return 'wait';if(/モニター/.test(t))return 'show';if(/窓|椅子に置いて/.test(t))return 'shift';if(/僕|実は昔/.test(t))return 'self';if(/似合|目元|肩の力|目尻|やわらか|使い込|いい顔/.test(t))return 'notice';if(/？/.test(t))return 'ask';return 'accept'}
+const mult=c=>C.mod[kindOf(c)]||1;
+const eff=c=>Math.round(c.d*mult(c));
+const RL=['S','A','B','C'];
+const sCount=()=>CH.filter(c=>STAMP[c.id]===0).length;
+const thumb=(id,D)=>{if(!OK[id])return '';const w=D*1.7,h=w*405/360,x=-2*w+(D-w)/2,y=-h+(D/2-.3*h);return `background-image:url('${IMG[id]}');background-size:${w*4}px ${h*2}px;background-position:${x}px ${y}px`};
+const pos=k=>{const i=EX[k].i;return `${(i%4)*100/3}% ${Math.floor(i/4)*100}%`};
+const stampsHTML=nw=>CH.map(c=>{const r=STAMP[c.id],on=r===0;return `<div class="st${on?' on':''}${nw===c.id?' new':''}"><i style="${thumb(c.id,52)}">${OK[c.id]?'':c.name[0]}</i>${c.name.replace('さん','')}<b>${r===undefined?'未撮影':on?'クリア':'最高 '+RL[r]}</b></div>`}).join('');
+const drawTitle=()=>{if(!CH.length)return;const n=sCount();$('rally').textContent=n>=CH.length?`スタンプラリー達成！ ${CH.length}人全員の素顔を撮れた`:`スタンプ ${n}／${CH.length}　全員からSをもらおう`;$('stampsT').innerHTML=stampsHTML()};
+const lay=()=>{const p=$('pimg'),W=stage.clientWidth,H=stage.clientHeight,cw=H*360/405,i=EX[S.cur].i,x0=(W-cw)/2,m=cw*.16;p.style.backgroundSize=`${cw*4}px ${H*2}px`;p.style.backgroundPosition=`${x0-(i%4)*cw}px ${-Math.floor(i/4)*H}px`;const g=`linear-gradient(90deg,transparent ${x0}px,#000 ${x0+m}px,#000 ${x0+cw-m}px,transparent ${x0+cw}px)`;p.style.webkitMaskImage=g;p.style.maskImage=g};
+const setExpr=k=>{S.cur=k;if(!C)return;const ok=OK[C.id];stage.classList.toggle('img',!!ok);if(ok){$('pimg').style.backgroundImage=`url("${IMG[C.id]}")`;lay()}};
+try{new ResizeObserver(()=>{if(C&&OK[C.id])lay()}).observe(stage)}catch(e){window.addEventListener('resize',()=>{if(C&&OK[C.id])lay()})}
+const exprT=t=>t>=75?'stiff':t>=55?'nervous':t>=35?'neutral':t>=15?'soft':'real';
+const meter=()=>{$('bar').style.width=(100-S.t)+'%'};
+let typing=null;
+function type(el,txt,done){clearInterval(typing);let n=0;el.textContent='';const fin=()=>{clearInterval(typing);typing=null;el.textContent=txt;el.onclick=null;done&&done()};el.onclick=fin;typing=setInterval(()=>{n++;el.textContent=txt.slice(0,n);if(n>=txt.length)fin()},32)}
+const shuffle=(a,r)=>a.map(v=>[r(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function resolve(c){if(c.cb){const mp=C['cb'+c.cb]||{};const f=S.fo.slice().reverse().find(x=>mp[x]);return f?Object.assign({},c,mp[f]):c}if(!c.alts)return c;const a=c.alts.find(x=>!x.need||S.flags.has(x.need));return Object.assign({},c,a)}
+const SIL={t:'（言葉が出ず、黙ってしまう）',d:5,ex:'nervous',g:'',k:'hesitate',r:'（沈黙が続いて、相手がそっと目をそらす）',memo:'迷っているうちに、時間が過ぎてしまった。待つ沈黙は武器になるけれど、迷いの沈黙は相手を不安にさせる。'};
+/* ---------- karte ---------- */
+const kget=id=>KAR[id]||(KAR[id]={kinds:{},eps:[],plays:0});
+function kRecord(c,d){const kd=kindOf(c);if(c.g||!KIND_NAME[kd])return;const k=kget(C.id);k.kinds[kd]=d<0?(mult(c)>=1.2?2:1):-1}
+function karteHTML(){return CH.map(c=>{const k=KAR[c.id]||{kinds:{},eps:[],plays:0};const ks=Object.keys(KIND_NAME);const found=ks.filter(x=>k.kinds[x]!==undefined).length;const eps=Object.keys(c.ep||{});const r=STAMP[c.id];
+return `<div class="kc"><h3><i style="${thumb(c.id,40)}"></i>${k.plays?c.name:'？？？'}</h3><p class="meta">来店 ${k.plays}回　最高 ${r===undefined?'ー':RL[r]}　言葉の発見 ${found}／${ks.length}　エピソード ${k.eps.length}／${eps.length}</p>
+<div class="chips">${ks.map(x=>{const v=k.kinds[x];return v===undefined?`<span>？</span>`:`<span class="${v===2?'g2':v===1?'g1':'b'}">${v===2?'◎':v===1?'○':'×'} ${KIND_NAME[x]}</span>`}).join('')}</div>
+<ul>${eps.map(e=>k.eps.includes(e)?`<li>${c.ep[e]}</li>`:`<li class="no">まだ聞き出していない話</li>`).join('')}</ul>${k.plays?`<p class="tip">${c.tip}</p>`:''}</div>`}).join('')}
+function openKarte(){const el=$('kar');el.hidden=false;el.innerHTML=`<div class="pg"><p class="kick">写心カルテ</p><p style="font-size:13px;color:var(--mute);margin:0 0 10px">遊ぶたびに、その人に響いた言葉（◎○）と逆効果だった言葉（×）、聞き出したエピソードが書き足されていく。</p>${karteHTML()}</div><nav><button class="go" id="kclose">閉じる</button></nav>`;$('kclose').onclick=()=>{el.hidden=true}}
+/* ---------- scene flow ---------- */
+function buildPath(){scenes=C.ph.map(v=>v[Math.floor(rng()*v.length)]);S.path=C.ph.map((v,i)=>v.indexOf(scenes[i]))}
+function showScene(){
+const sc=scenes[S.i];setExpr(exprT(S.t));
+box.innerHTML=`<i class="tm" id="tm"></i><span class="name">${C.name}</span>${sc.nar?`<p class="nar">${sc.nar}</p>`:''}<p class="line" id="ln"></p><div class="choices" id="chs"></div>`;
+type($('ln'),sc.line,()=>{
+const base=sc.ch.map(resolve).map((c,i)=>Object.assign({},c,{oi:i}));
+const opts=shuffle(base,rng);
+$('chs').innerHTML=opts.map((c,k)=>`<button class="ch" data-k="${k}" style="animation-delay:${k*90}ms">${c.t}</button>`).join('');
+$('chs').querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(opts[+b.dataset.k],b));
+const lim=S.adv?10000:15000;let t0=0;
+setTimeout(()=>{if(!$('chs'))return;t0=Date.now();$('tm').classList.add('on')},opts.length*90+300);
+S.ct=setInterval(()=>{if(!t0)return;const r=1-(Date.now()-t0)/lim;const tm=$('tm');if(tm)tm.style.transform=`scaleX(${Math.max(0,r)})`;if(r<=0){choose(Object.assign({},SIL,sc.sil||{},{timeout:1,oi:-1}),null)}},100);
+});
+}
+function choose(c,btn){
+clearInterval(S.ct);
+document.querySelectorAll('.ch').forEach(b=>{b.disabled=true});if(btn)btn.classList.add('picked');
+const d=eff(c),m=mult(c),miss=!c.g&&!c.timeout&&d>0;
+S.t=clamp(S.t+d);meter();if(c.f){S.flags.add(c.f);if(!S.fo.includes(c.f))S.fo.push(c.f);const k=kget(C.id);if(C.ep&&C.ep[c.f]&&!k.eps.includes(c.f))k.eps.push(c.f)}
+S.log.push({si:S.i,c,d,m,g:c.g||(miss?'miss':'')});if(S.i===0)S.first={oi:c.oi,t:c.t};kRecord(c,d);setExpr(c.ex);
+track('choice',{si:S.i,v:S.path[S.i],oi:c.oi,kind:kindOf(c),d,res:c.timeout?'timeout':c.g?'bad':miss?'miss':d<0?'good':'bad',txt:(c.t||'').slice(0,90)});
+const dl=$('delta');dl.className='delta '+(d<0?'down':'up');dl.textContent=c.timeout?'時間切れ……':d<0?'心がひらいた':'緊張が高まった';void dl.offsetWidth;dl.classList.add('show');
+let note='';
+if(miss)note='× よさそうに見えて、この人には逆効果だった';
+else if(!c.g&&d<0&&m>=1.2)note='◎ この人には、特によく響いた';
+else if(!c.g&&d<0&&m<=.85)note='△ 悪くない。でも、この人にはあまり響かなかった';
+else if(c.g&&m>=1.25)note='× この人には、特に深く刺さってしまった';
+else if(c.g&&m<=.5)note='△ この人には、たまたま大きな害はなかった';
+setTimeout(()=>{
+box.innerHTML=`<span class="name">${C.name}</span><p class="line" id="ln"></p><div id="after"></div>`;
+type($('ln'),c.r,()=>{
+$('after').innerHTML=(S.adv?'':`<div class="memo"><strong>${c.timeout?'時間切れ':'写心メモ'}</strong>${c.memo}${note?`<em>${note}</em>`:''}</div>`)+`<button class="go" id="nx">次へ</button>`;
+$('nx').onclick=()=>{S.i++;S.i<scenes.length?showScene():toShoot()};$('nx').focus();
+});
+},550);
+}
+/* ---------- shooting ---------- */
+function toShoot(){
+setExpr(exprT(S.t));
+box.innerHTML=`<span class="name">撮影タイム</span><p class="line">素の表情は、ほんの一瞬しか出ない。\n${S.adv?'その前ぶれを見逃さずに、シャッターを切ろう。':'肩がふっと下がって顔が明るくなったら、素顔の前ぶれ。\nぴくっと上に跳ねたら、作り笑いの前ぶれ。'}\nチャンスは3回、制限時間は15秒。</p><button class="go" id="cam">カメラを構える</button>`;
+$('cam').onclick=startShoot;$('cam').focus();
+}
+function pick(){const t=S.t,r=(100-t)/100;
+const w={stiff:Math.max(0,t-50)/50*3,fake:t>40?t/100*2:.15,nervous:1.2*t/100+.2,neutral:1,soft:1.5*r,musing:.8*r,real:1.3*r*r+.06};
+let sum=0;for(const k in w)sum+=w[k];let x=Math.random()*sum;for(const k in w){x-=w[k];if(x<=0)return k}return 'neutral'}
+let AC=null;
+function click(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*.08,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*(t<.15?1:t<.5?.25:.6)*(1-t)}const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.5;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
+const clsSign=c=>{stage.classList.remove('sign-t','sign-f');if(c){void stage.offsetWidth;stage.classList.add(c)}};
+function startShoot(){
+S.shots=[];S.left=15;stage.classList.add('shooting');
+box.innerHTML=`<div class="shutter"><button class="sbtn" id="sb" aria-label="シャッター">シャッター</button><p class="hint">スペースキーでも撮れます</p></div>`;
+$('sb').onclick=shoot;$('sb').focus();
+const r=(100-S.t)/100,sd=S.adv?450:650;
+const step=()=>{const k=pick();
+if(k==='real'||k==='musing'){clsSign('sign-t');S.loop=setTimeout(()=>{setExpr(k);S.loop=setTimeout(()=>{clsSign();step()},300+r*450)},sd);return}
+if(k==='fake'&&Math.random()<.6){clsSign('sign-f');S.loop=setTimeout(()=>{setExpr(k);S.loop=setTimeout(()=>{clsSign();step()},500+Math.random()*300)},sd*.55);return}
+clsSign();setExpr(k);S.loop=setTimeout(step,550+Math.random()*500)};
+step();
+const info=()=>{$('info').innerHTML=`<b>[${3-S.shots.length}]</b> ${S.left.toFixed(1)}s`};info();
+S.timer=setInterval(()=>{S.left=Math.max(0,S.left-.1);info();if(S.left<=0)endShoot()},100);
+}
+function shoot(){if(!stage.classList.contains('shooting'))return;
+click();S.shots.push(S.cur);const f=$('flash');f.className='flash';void f.offsetWidth;f.className='flash go';
+const af=$('af');af.classList.add('ok');setTimeout(()=>af.classList.remove('ok'),300);
+if(S.shots.length>=3)setTimeout(endShoot,250)}
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&stage.classList.contains('shooting')){e.preventDefault();shoot()}});
+const today=()=>{const d=new Date();return `'${String(d.getFullYear()).slice(2)} ${d.getMonth()+1} ${d.getDate()}`};
+/* ---------- challenge link ---------- */
+const chalURL=(bk,ri)=>{const base=location.href.split('#')[0];return `${base}#c=${C.id}.${S.seed.toString(36)}.${S.first?S.first.oi:-1}.${EXK.indexOf(bk)}.${ri}`};
+function parseChal(){const m=location.hash.match(/#c=([a-z])\.([0-9a-z]+)\.(-?\d+)\.(\d)\.(\d)/);if(!m||!GD[m[1]])return null;return{id:m[1],seed:parseInt(m[2],36),oi:+m[3],bk:EXK[+m[4]]||'nervous',ri:+m[5]}}
+async function sendChal(bk,ri){const url=chalURL(bk,ri);const hook=scenes[0].hook||scenes[0].line;
+const text=`「${hook}」と言う${C.role}が来た。最初の一言、あなたなら何て返す？\n私が撮った${C.name}と、撮り比べてみて。`;
+track('dare',{});
+try{if(navigator.share){await navigator.share({text,url});return}await navigator.clipboard.writeText(text+'\n'+url);$('dare').textContent='文面とリンクをコピーしました。LINEなどに貼って送ってね'}catch(e){}}
+/* ---------- results ---------- */
+let RESULT=null;
+function endShoot(){
+if(!stage.classList.contains('shooting'))return;
+clearInterval(S.timer);clearTimeout(S.loop);clsSign();stage.classList.remove('shooting');
+const best=Math.max(0,...S.shots.map(k=>EX[k].score));
+const bestK=S.shots.slice().sort((a,b)=>EX[b].score-EX[a].score)[0]||'nervous';
+const ri=RANKS.findIndex(r=>best>=r.min&&S.t<=r.maxT),R=RANKS[ri],SAY=C.say[ri],CLOSE=R.close.replace(/ゆみさん/g,C.name);
+setExpr(R.ex);
+const bad=S.log.filter(x=>x.g),good=S.log.filter(x=>!x.g&&x.d<0);
+const cnt={};bad.forEach(x=>cnt[x.g]=(cnt[x.g]||0)+1);
+const top=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);
+const T=top.length?TYPES[top[0]]:PERFECT;
+const others=top.slice(1).map(g=>TYPES[g].n).join('、');
+const bg=good.slice().sort((x,y)=>x.d-y.d)[0];
+const wo=bad.slice().sort((x,y)=>y.d-x.d)[0];
+const alt=wo?scenes[wo.si].ch.map(resolve).reduce((m,c)=>eff(c)<eff(m)?c:m):null;
+const to=S.log.filter(x=>x.c.timeout).length;
+const prev=STAMP[C.id];if(prev===undefined||ri<prev){STAMP[C.id]=ri;STS.set(STAMP)}const isNew=ri===0&&prev!==0,after=sCount(),comp=after>=CH.length;
+const k=kget(C.id);k.plays++;KS.set(KAR);
+track('end',{ri,best,t:S.t,miss:cnt.miss||0,to,path:S.path.join('')});
+const rallyHTML=`${comp&&isNew?`<p class="comp">スタンプラリー達成！<br>${CH.length}人全員の素顔を撮れた。もう、どんなお客さんが来ても大丈夫。</p>`:''}<p class="rally">${isNew?`${C.name}のスタンプをもらった！ `:''}${comp?`スタンプ ${CH.length}／${CH.length} コンプリート`:`スタンプ ${after}／${CH.length}　あと${CH.length-after}人`}</p><div class="stamps">${stampsHTML(isNew?C.id:'')}</div>`;
+RESULT={R,SAY,T,best,bestK,good:good.length,ch:C,adv:S.adv,stamps:after};
+const ph=k=>OK[C.id]?`<div class="ph" style="background-image:url('${IMG[C.id]}');background-position:${pos(k)}"></div>`:'<div class="ph"></div>';
+const pol=k=>k?`<div class="pol">${ph(k)}<i class="dt">${today()}</i><span>${EX[k].label}</span></div>`:`<div class="pol"><div class="empty">未撮影</div><span>ー</span></div>`;
+let cmp='';
+if(S.chal){const ch=S.chal,f0=scenes[0].ch.map(resolve)[ch.oi];
+cmp=`<p class="kick">撮り比べの結果</p><div class="cmp"><div><b>送ってくれた人</b>${ph(ch.bk)}${RL[ch.ri]}ランク・${EX[ch.bk].label}<q>${f0?f0.t:'（言葉が出なかった）'}</q></div><div><b>あなた</b>${ph(bestK)}${RL[ri]}ランク・${EX[bestK].label}<q>${S.first?S.first.t:'（言葉が出なかった）'}</q></div></div>`;S.chal=null;history.replaceState(null,'',location.href.split('#')[0])}
+const pages=[
+`${cmp}<p class="kick">撮影結果${S.adv?'（上級）':''}</p><div class="pols">${[0,1,2].map(i=>pol(S.shots[i])).join('')}</div><p class="rank">${R.rank}</p><p class="say">${C.name}「${SAY}」</p><p>${R.note}</p>${rallyHTML}<p class="stat">心のひらき ${100-S.t}%　／　いちばんいい一枚 ${best}点<br>選ばれる一言を選べた場面 ${good.length}／${scenes.length}${to?`　／　時間切れ ${to}回`:''}</p><div class="dare">同じ${C.name}を、友達や仕事仲間にも撮ってもらおう。最初の一言、あの人ならどう返す？<button class="go" id="dare">同じ人を友達に撮ってもらう</button></div><button class="shbtn" id="shb" style="margin-top:10px">結果を画像にしてシェアする</button>`,
+`<p class="kick">もっと選ばれるためのヒント</p><p class="sub">${top.length?'いちばん伸ばすと効くのは':'今日のあなたは'}</p><h2>${T.n}</h2><p>${T.why}</p>`,
+`<p class="kick">もっと選ばれるためのヒント</p><h3 style="margin-top:0">${T.n}を伸ばすために、明日の撮影からできること</h3><ul>${T.how.map(x=>`<li>${x}</li>`).join('')}</ul><p class="words">${T.words}</p>`,
+`<p class="kick">今日のふりかえり</p>${bg?`<h3>いちばん良かった一言</h3><blockquote>${bg.c.t}</blockquote><p>${bg.c.memo}</p>`:''}${wo?`<h3>惜しかった一言</h3><blockquote class="ng">${wo.c.t}</blockquote><p>${wo.c.memo}</p>`:''}${!bg&&!wo?'<p>今回は、迷いの沈黙が多かった。考えすぎるより、まず相手の言葉を受け止めてみよう。</p>':''}`,
+`<p class="kick">${C.name}という人</p><p>${C.tip}</p>${wo?`<p class="alt">惜しかった一言、こう言えていたら<br><b>${alt.t}</b></p>`:''}<button class="nb" id="kar2" style="width:100%">写心カルテを見る</button>`,
+`<p class="kick">今日のふりかえり</p>${others?`<h3>次に磨きたい力</h3><p>${others}</p>`:''}<p class="words">${CLOSE}</p><button class="nb" id="same" style="width:100%;margin-top:4px">${C.name}と、もう一度話す</button>`];
+let pg=0;const res=$('res');res.hidden=false;
+const draw=()=>{
+res.innerHTML=`<div class="pg">${pages[pg]}</div><nav><button class="nb" id="pv" ${pg?'':'disabled'}>前へ</button><span class="dots">${pages.map((_,i)=>`<i class="${i===pg?'on':''}"></i>`).join('')}</span>${pg<pages.length-1?'<button class="go" id="nxp">次へ</button>':'<button class="go" id="re">次のお客さんへ</button>'}</nav>`;
+$('pv').onclick=()=>{pg--;draw()};
+if($('shb'))$('shb').onclick=openShare;if($('dare'))$('dare').onclick=()=>sendChal(bestK,ri);if($('kar2'))$('kar2').onclick=openKarte;
+if($('nxp')){$('nxp').onclick=()=>{pg++;draw()};$('nxp').focus()}else{$('re').onclick=()=>start();$('same').onclick=()=>start(C.id);$('re').focus()}
+};
+draw();
+box.innerHTML=`<span class="name">撮影結果</span><p class="line">${R.rank}</p>`;
+}
+function wrap(x,t,X,Y,w,lh){let line='',y=Y;for(const ch of t){if(x.measureText(line+ch).width>w){x.fillText(line,X,y);line=ch;y+=lh}else line+=ch}if(line)x.fillText(line,X,y);return y+lh}
+async function makeCard(useImg){
+const Rz=RESULT,W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+try{await document.fonts.ready}catch(e){}
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#23263a');g.addColorStop(1,'#11121d');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='#f3c77a';x.textAlign='center';x.font='700 64px "Kaisei Decol",serif';x.fillText('笑ってと言わないで',W/2,120);
+x.fillStyle='#cfc8dc';x.font='500 30px "Zen Maru Gothic",sans-serif';x.fillText(`写心ゲーム${Rz.adv?'・上級モード':''}`,W/2,170);
+x.save();x.translate(W/2,520);x.rotate(-.03);x.fillStyle='#fff';x.shadowColor='#0008';x.shadowBlur=30;x.fillRect(-250,-290,500,580);x.shadowBlur=0;
+let drawn=false;
+if(useImg&&OK[Rz.ch.id]){await new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const i=EX[Rz.bestK].i;const q=im.naturalWidth/1440,r=im.naturalHeight/810;x.drawImage(im,(i%4)*360*q,(Math.floor(i/4)*405+22)*r,360*q,360*r,-230,-270,460,460);drawn=true;ok()};im.onerror=ok;im.src=IMG[Rz.ch.id]+(IMG[Rz.ch.id].includes('?')?'&':'?')+'cors=1'})}
+if(!drawn){x.fillStyle='#e9e4ee';x.fillRect(-230,-270,460,460);x.fillStyle='#8a4a62';x.font='700 40px "Zen Maru Gothic",sans-serif';x.textAlign='center';x.fillText('素顔の一枚',0,-50);x.font='500 28px "Zen Maru Gothic",sans-serif';x.fillText('は、ゲームの中で',0,0)}
+x.fillStyle='#2b2433';x.font='700 34px "Zen Maru Gothic",sans-serif';x.fillText(`${Rz.ch.name}を撮影`,0,250);
+x.fillStyle='#ff9b3d';x.font='700 22px monospace';x.textAlign='right';x.fillText(today(),205,172);x.restore();
+x.textAlign='center';x.fillStyle='#ff7a6b';x.font='700 76px "Kaisei Decol",serif';x.fillText(Rz.R.rank,W/2,920);
+x.fillStyle='#cfc8dc';x.font='500 30px "Zen Maru Gothic",sans-serif';x.fillText('いちばん伸ばすと効く力',W/2,990);
+x.fillStyle='#fff';x.font='700 54px "Zen Maru Gothic",sans-serif';x.fillText(Rz.T.n,W/2,1060);
+x.fillStyle='#f3c77a';x.font='700 32px "Zen Maru Gothic",sans-serif';wrap(x,Rz.T.words,W/2,1130,880,46);
+x.fillStyle='#8f88a3';x.font='500 26px "Zen Maru Gothic",sans-serif';x.fillText(`スタンプ ${Rz.stamps}／${CH.length}　選ばれる一言 ${Rz.good}／${scenes.length}場面　#写心ゲーム`,W/2,1270);
+return cv}
+async function openShare(){
+const md=$('modal');md.hidden=false;md.innerHTML='<p>画像をつくっています……</p>';
+let cv,url;try{cv=await makeCard(true);try{url=cv.toDataURL('image/png')}catch(e){cv=await makeCard(false);url=cv.toDataURL('image/png')}}catch(e){md.innerHTML='<p>画像をつくれませんでした</p><div class="row"><button class="go go2" id="mc">閉じる</button></div>';$('mc').onclick=()=>{md.hidden=true};return}
+const text=`写心ゲーム「笑ってと言わないで」で${RESULT.ch.name}を撮影して、${RESULT.R.rank.replace('　','・')}でした。スタンプは${RESULT.stamps}／${CH.length}。伸ばすと効く力は${RESULT.T.n}。 #写心ゲーム`;
+md.innerHTML=`<img src="${url}" alt="診断結果の画像"><p>画像を長押しすると保存できます</p><div class="row"><button class="go" id="ms">シェアする</button><a class="go go2" id="md" download="shashin-game.png" href="${url}" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:14px">保存</a><button class="nb" id="mc">閉じる</button></div>`;
+$('mc').onclick=()=>{md.hidden=true};
+$('ms').onclick=async()=>{try{const b=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([b],'shashin-game.png',{type:'image/png'});const page=location.href.split('#')[0];if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:text+' '+page});else if(navigator.share)await navigator.share({text,url:page});else{await navigator.clipboard.writeText(text+' '+page);$('ms').textContent='文章をコピーしました'}}catch(e){}};
+}
+/* ---------- start ---------- */
+function start(fix,seed){
+let id=fix;
+if(!id){const last=C&&C.id;let pool=CH.filter(c=>STAMP[c.id]!==0&&c.id!==last);if(!pool.length)pool=CH.filter(c=>c.id!==last);if(!pool.length)pool=CH;id=pool[Math.floor(Math.random()*pool.length)].id}
+C=GD[id];S.seed=seed!==undefined?seed:Math.floor(Math.random()*2**31);rng=mul32(S.seed);buildPath();
+game.classList.remove('pre');$('title').style.display='none';$('res').hidden=true;$('modal').hidden=true;$('kar').hidden=true;
+S.t=C.start;S.i=0;S.log=[];S.flags=new Set();S.fo=[];S.first=null;meter();track('start',{seed:S.seed,chal:S.chal?1:0});showScene()}
+const go=adv=>{S.adv=adv;game.classList.toggle('adv',adv);if(S.chal)start(S.chal.id,S.chal.seed);else start()};
+$('startN').onclick=()=>go(false);$('startA').onclick=()=>go(true);$('kbtn').onclick=openKarte;
+function ready(){
+CH=ORDER.filter(id=>GD[id]).map(id=>GD[id]);
+CH.forEach(c=>{const im=new Image();im.onload=()=>{OK[c.id]=1;if(C===c)setExpr(S.cur);drawTitle()};im.onerror=()=>{OK[c.id]=0};im.src=IMG[c.id]});
+$('load').hidden=true;$('startN').disabled=false;$('startA').disabled=false;
+S.chal=parseChal();
+if(S.chal){const c=GD[S.chal.id];$('chal').hidden=false;$('chal').innerHTML=`撮り比べの招待が届いています。<br>今日のお客さんは<b>${c.name}</b>。送ってくれた人の写真と最初の一言は、あなたが撮り終えたあとに見られます。`;$('startA').style.display='none'}
+drawTitle();window.__S=S;window.__start=(id,adv,seed)=>{S.adv=!!adv;game.classList.toggle('adv',!!adv);start(id,seed)};
+}
+game.classList.add('pre');$('startN').disabled=true;$('startA').disabled=true;meter();
+const P=window.GAME_PAGES;
+const asm=()=>{const L=(GD.__p||[]).slice().sort((a,b)=>a[1]-b[1]);L.forEach(([id,v,meta,sc])=>{if(meta){GD[id]=meta;meta.ph=sc.map(x=>[x])}else if(GD[id])sc.forEach((x,k)=>{if(x)GD[id].ph[k].push(x)})});delete GD.__p};
+if(P){const U=[];Object.keys(P).forEach(id=>[].concat(P[id]).forEach(u=>U.push(u)));Promise.all(U.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=t.split('/*GD*/');new Function('GD',m.length>=3?m[1]:t)(GD)}))).then(()=>{asm();ready()}).catch(e=>{$('load').textContent='読み込みに失敗しました。ページを再読み込みしてください'})}else{asm();ready()}
+}
+
+</script>
+</body>
+</html>
