@@ -152,6 +152,7 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 .steps .mk{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:#0000000d}
 .steps .g2 .mk{background:#f3c77a;color:#222}.steps .g1 .mk{background:#f3dcc0}.steps .tm .mk{background:#ddd}.steps .ng .mk{background:#ff7a6b;color:#fff}
 .steps small{display:block;color:#8a8396;font-size:12px;line-height:1.5}.steps b{display:block;font-size:14px;line-height:1.55;margin:2px 0}.steps p{margin:0!important;font-size:13px;color:#5f586b;line-height:1.6}
+.title .kicker0{margin:0 0 2px;font-size:13px;letter-spacing:.2em;color:#f3c77a;font-weight:700}
 </style>
 </head>
 <body>
@@ -181,6 +182,7 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 <div class="vf"><div class="g"></div><div class="af" id="af"></div><div class="tl">AF-S ● ▮▮▮</div><div class="bt"><span>1/160</span><span>F2.8</span><span>ISO 400</span><span id="info"></span></div></div>
 <div class="flash" id="flash"></div>
 <div class="title" id="title">
+<p class="kicker0">写心撮影ゲーム</p>
 <h1>笑ってと言わないで</h1>
 <p>あなたはカメラマン。誰が来るかは、ドアが開くまでわからない。言葉で緊張をほどいて、素顔の一枚を撮ろう。</p>
 <p class="rally" id="rally"></p><div class="stamps" id="stampsT"></div>
@@ -198,7 +200,7 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 <div class="kar" id="kar" hidden></div>
 
 <div class="box" id="box">
-<span class="name">写心ゲーム</span>
+<span class="name">写心撮影ゲーム</span>
 <p class="line">選んだ言葉で、相手の表情は変わる。<br>同じ一言でも、人によって響き方はちがう。</p>
 </div>
 </div>
@@ -407,7 +409,7 @@ try{await document.fonts.ready}catch(e){}
 const M='"Zen Maru Gothic",sans-serif',D='"Kaisei Decol",serif';
 const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#262a40');g.addColorStop(1,'#101119');x.fillStyle=g;x.fillRect(0,0,W,H);
 x.textAlign='center';x.fillStyle='#f3c77a';x.font=`700 50px ${D}`;x.fillText('笑ってと言わないで',W/2,96);
-x.fillStyle='#9c95b0';x.font=`500 26px ${M}`;x.fillText(`写心ゲーム　撮影カルテ　${(()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()})()}`,W/2,140);
+x.fillStyle='#9c95b0';x.font=`500 26px ${M}`;x.fillText(`写心撮影ゲーム　撮影カルテ　${(()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()})()}`,W/2,140);
 x.save();x.translate(W/2,410);x.rotate(-.035);x.fillStyle='#fbf8f2';x.shadowColor='#000a';x.shadowBlur=36;x.fillRect(-200,-230,400,465);x.shadowBlur=0;
 let drawn=false;
 if(useImg&&OK[Rz.ch.id]){await new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const i=EX[Rz.bestK].i;const q=im.naturalWidth/1440,r=im.naturalHeight/810;x.drawImage(im,(i%4)*360*q,(Math.floor(i/4)*405+22)*r,360*q,360*r,-182,-212,364,364);drawn=true;ok()};im.onerror=ok;im.src=IMG[Rz.ch.id]})}
@@ -433,12 +435,12 @@ const maxL=Math.floor((H-120-(top+100))/44);if(lines.length>maxL){lines.length=m
 const bh=110+lines.length*44;x.beginPath();x.roundRect?x.roundRect(bx,top,bw,bh,28):x.rect(bx,top,bw,bh);x.fill();
 x.fillStyle='#f3c77a';x.font=`700 28px ${M}`;x.fillText('TSUGUの講評',bx+40,top+56);
 x.fillStyle='#ece7f3';x.font=`500 30px ${M}`;lines.forEach(l=>{x.fillText(l,bx+40,yy);yy+=44});
-x.textAlign='center';x.fillStyle='#8f88a3';x.font=`500 26px ${M}`;x.fillText(`スタンプ ${Rz.stamps}／${CH.length}　選ばれる一言 ${Rz.good}／${scenes.length}場面　#写心ゲーム`,W/2,H-60);
+x.textAlign='center';x.fillStyle='#8f88a3';x.font=`500 26px ${M}`;x.fillText(`スタンプ ${Rz.stamps}／${CH.length}　選ばれる一言 ${Rz.good}／${scenes.length}場面　#写心撮影ゲーム`,W/2,H-60);
 return cv}
 async function openShare(){
 const md=$('modal');md.hidden=false;md.innerHTML='<p>画像をつくっています……</p>';
 let cv,url;try{cv=await makeCard(true);try{url=cv.toDataURL('image/png')}catch(e){cv=await makeCard(false);url=cv.toDataURL('image/png')}}catch(e){md.innerHTML='<p>画像をつくれませんでした</p><div class="row"><button class="go go2" id="mc">閉じる</button></div>';$('mc').onclick=()=>{md.hidden=true};return}
-const text=`${RESULT.ch.name}に「${RESULT.SAY}」と言わせた。判定は${RESULT.R.rank.replace('　','・')}、タイプは${RESULT.TT[0]}。あなたなら、最初に何て声をかける？ #写心ゲーム`;
+const text=`${RESULT.ch.name}に「${RESULT.SAY}」と言わせた。判定は${RESULT.R.rank.replace('　','・')}、タイプは${RESULT.TT[0]}。あなたなら、最初に何て声をかける？ #写心撮影ゲーム`;
 md.innerHTML=`<img src="${url}" alt="診断結果の画像"><p>画像を長押しすると保存できます</p><div class="row"><button class="go" id="ms">シェアする</button><a class="go go2" id="md" download="shashin-game.png" href="${url}" style="text-decoration:none;display:inline-flex;align-items:center;border-radius:14px">保存</a><button class="nb" id="mc">閉じる</button></div>`;
 $('mc').onclick=()=>{md.hidden=true};
 $('ms').onclick=async()=>{try{const b=await new Promise(r=>cv.toBlob(r,'image/png'));const f=new File([b],'shashin-game.png',{type:'image/png'});const page=location.href.split('#')[0];if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:text+' '+page});else if(navigator.share)await navigator.share({text,url:page});else{await navigator.clipboard.writeText(text+' '+page);$('ms').textContent='文章をコピーしました'}}catch(e){}};
