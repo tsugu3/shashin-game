@@ -189,7 +189,7 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 <p class="rally" id="rally"></p><div class="stamps" id="stampsT"></div>
 <p class="chal" id="chal" hidden></p>
 <div class="modes">
-<button class="go" id="startE">入門モード<small>時間制限なし・ゆっくり読んで選べる</small></button>
+<button class="go" id="startE">入門モード<small>時間制限なし・ゆっくり読める（スタンプは初級から）</small></button>
 <button class="go go2" id="startN">初級モード<small>心のひらきゲージと写心メモつき・15秒で選ぶ</small></button>
 <button class="go go3" id="startA">上級モード<small>ゲージもメモもなし・10秒で選ぶ</small></button>
 <button class="nb kbtn" id="kbtn">写心カルテを見る</button>
@@ -375,10 +375,10 @@ T.words];
 const mk=x=>x.c.timeout?['tm','⏱']:(x.g?['ng','×']:(x.d<=-10?['g2','◎']:['g1','○']));
 const steps=S.log.map(x=>{const [cl,mm]=mk(x);const sc=scenes[x.si]||{};return `<li class="${cl}"><span class="mk">${mm}</span><div><small>${x.si+1}　${C.name}「${cut(sc.line,30)}」</small><b>${x.c.timeout?'（言葉が出なかった）':cut(x.c.t,60)}</b><p>${x.c.memo||''}</p></div></li>`}).join('');
 const axHTML=`<div class="axs">${ax.map(a=>`<div class="ax"><span>${a.n}</span><i><b style="width:${a.v}%;background:${a.v>=100?'#e9b44c':a.v>=60?'#e7a77a':'#ff7a6b'}"></b></i><em>${a.v}</em></div>`).join('')}</div>`;
-const prev=STAMP[C.id];if(prev===undefined||ri<prev){STAMP[C.id]=ri;STS.set(STAMP)}const isNew=ri===0&&prev!==0,after=sCount(),comp=after>=CH.length;
+const prev=STAMP[C.id];if(!S.easy&&(prev===undefined||ri<prev)){STAMP[C.id]=ri;STS.set(STAMP)}const isNew=!S.easy&&ri===0&&prev!==0,after=sCount(),comp=after>=CH.length;
 const k=kget(C.id);k.plays++;KS.set(KAR);
 track('end',{ri,best,t:S.t,miss:cnt.miss||0,to,path:S.path.join('')});
-const rallyHTML=`${comp&&isNew?`<p class="comp">スタンプラリー達成！<br>${CH.length}人全員の素顔を撮れた。もう、どんなお客さんが来ても大丈夫。</p>`:''}<p class="rally">${isNew?`${C.name}のスタンプをもらった！ `:''}${comp?`スタンプ ${CH.length}／${CH.length} コンプリート`:`スタンプ ${after}／${CH.length}　あと${CH.length-after}人`}</p><div class="stamps">${stampsHTML(isNew?C.id:'')}</div>`;
+const rallyHTML=`${comp&&isNew?`<p class="comp">スタンプラリー達成！<br>${CH.length}人全員の素顔を撮れた。もう、どんなお客さんが来ても大丈夫。</p>`:''}${S.easy?`<p class="rally">入門モードでは、スタンプはもらえない。${ri===0?'この感覚のまま、':''}初級モードで${C.name}からSをもらおう。</p>`:''}<p class="rally">${isNew?`${C.name}のスタンプをもらった！ `:''}${comp?`スタンプ ${CH.length}／${CH.length} コンプリート`:`スタンプ ${after}／${CH.length}　あと${CH.length-after}人`}</p><div class="stamps">${stampsHTML(isNew?C.id:'')}</div>`;
 RESULT={R,SAY,T,best,bestK,good:good.length,ch:C,adv:S.adv,stamps:after,TT,ax,rv,ri};
 const ph=k=>OK[C.id]?`<div class="ph" style="background-image:url('${IMG[C.id]}');background-position:${pos(k)}"></div>`:'<div class="ph"></div>';
 const pol=k=>k?`<div class="pol">${ph(k)}<i class="dt">${today()}</i><span>${EX[k].label}</span></div>`:`<div class="pol"><div class="empty">未撮影</div><span>ー</span></div>`;
