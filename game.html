@@ -153,6 +153,7 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 .steps .g2 .mk{background:#f3c77a;color:#222}.steps .g1 .mk{background:#f3dcc0}.steps .tm .mk{background:#ddd}.steps .ng .mk{background:#ff7a6b;color:#fff}
 .steps small{display:block;color:#8a8396;font-size:12px;line-height:1.5}.steps b{display:block;font-size:14px;line-height:1.55;margin:2px 0}.steps p{margin:0!important;font-size:13px;color:#5f586b;line-height:1.6}
 .title .kicker0{margin:0 0 2px;font-size:13px;letter-spacing:.2em;color:#f3c77a;font-weight:700}
+.go3{background:transparent;color:#fff;border:1.5px solid #ffffff66}
 </style>
 </head>
 <body>
@@ -188,8 +189,9 @@ blockquote.ng{background:#eef0f5;color:#4a4f66}
 <p class="rally" id="rally"></p><div class="stamps" id="stampsT"></div>
 <p class="chal" id="chal" hidden></p>
 <div class="modes">
-<button class="go" id="startN">初級モード<small>心のひらきゲージと写心メモつき・15秒で選ぶ</small></button>
-<button class="go go2" id="startA">上級モード<small>ゲージもメモもなし・10秒で選ぶ</small></button>
+<button class="go" id="startE">入門モード<small>時間制限なし・ゆっくり読んで選べる</small></button>
+<button class="go go2" id="startN">初級モード<small>心のひらきゲージと写心メモつき・15秒で選ぶ</small></button>
+<button class="go go3" id="startA">上級モード<small>ゲージもメモもなし・10秒で選ぶ</small></button>
 <button class="nb kbtn" id="kbtn">写心カルテを見る</button>
 </div>
 <p class="load" id="load">読み込み中……</p>
@@ -234,13 +236,13 @@ const store=(k,d)=>({get(){try{return JSON.parse(localStorage.getItem(k)||'null'
 const STS=store('shashin_stamps_v1',{}),KS=store('shashin_karte_v1',{});
 let STAMP=STS.get(),KAR=KS.get();
 const OK={};let CH=[];
-const S={t:80,i:0,log:[],flags:new Set(),shots:[],cur:'nervous',timer:null,loop:null,left:0,adv:false,ct:null,seed:0,path:[],first:null,chal:null};
+const S={t:80,i:0,log:[],flags:new Set(),shots:[],cur:'nervous',timer:null,loop:null,left:0,adv:false,easy:false,ct:null,seed:0,path:[],first:null,chal:null};
 let C=null,scenes=[],rng=Math.random;
 const box=$('box'),stage=$('stage'),game=$('game');
 const clamp=v=>Math.max(0,Math.min(100,v));
 const mul32=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 if(window.GA_ID&&!window.gtag){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID);const sc=document.createElement('script');sc.async=1;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(sc)}
-const track=(ev,o)=>{try{const d=Object.assign({ch:C&&C.id,adv:S.adv?1:0},o||{});if(window.GAME_TRACK&&navigator.sendBeacon)navigator.sendBeacon(window.GAME_TRACK,JSON.stringify(Object.assign({ev},d)));if(window.gtag)gtag('event','shashin_'+ev,d)}catch(e){}};
+const track=(ev,o)=>{try{const d=Object.assign({ch:C&&C.id,adv:S.adv?1:S.easy?-1:0},o||{});if(window.GAME_TRACK&&navigator.sendBeacon)navigator.sendBeacon(window.GAME_TRACK,JSON.stringify(Object.assign({ev},d)));if(window.gtag)gtag('event','shashin_'+ev,d)}catch(e){}};
 function kindOf(c){if(c.k)return c.k;if(c.g)return c.g;const t=c.t||'';
 if(/待|うなずいて|間をおいて/.test(t))return 'wait';if(/モニター/.test(t))return 'show';if(/窓|椅子に置いて/.test(t))return 'shift';if(/僕|実は昔/.test(t))return 'self';if(/似合|目元|肩の力|目尻|やわらか|使い込|いい顔/.test(t))return 'notice';if(/？/.test(t))return 'ask';return 'accept'}
 const mult=c=>C.mod[kindOf(c)]||1;
@@ -280,7 +282,7 @@ const opts=shuffle(base,rng);
 $('chs').innerHTML=opts.map((c,k)=>`<button class="ch" data-k="${k}" style="animation-delay:${k*90}ms">${c.t}</button>`).join('');
 $('chs').querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(opts[+b.dataset.k],b));
 const lim=S.adv?10000:15000;let t0=0;
-setTimeout(()=>{if(!$('chs'))return;t0=Date.now();$('tm').classList.add('on')},opts.length*90+300);
+if(!S.easy)setTimeout(()=>{if(!$('chs'))return;t0=Date.now();$('tm').classList.add('on')},opts.length*90+300);
 S.ct=setInterval(()=>{if(!t0)return;const r=1-(Date.now()-t0)/lim;const tm=$('tm');if(tm)tm.style.transform=`scaleX(${Math.max(0,r)})`;if(r<=0){choose(Object.assign({},SIL,sc.sil||{},{timeout:1,oi:-1}),null)}},100);
 });
 }
@@ -322,9 +324,9 @@ function startShoot(){
 S.shots=[];S.left=15;stage.classList.add('shooting');
 box.innerHTML=`<div class="shutter"><button class="sbtn" id="sb" aria-label="シャッター">シャッター</button><p class="hint">スペースキーでも撮れます</p></div>`;
 $('sb').onclick=shoot;$('sb').focus();
-const r=(100-S.t)/100,sd=S.adv?450:650;
+const r=(100-S.t)/100,sd=S.adv?450:S.easy?900:650;
 const step=()=>{const k=pick();
-if(k==='real'||k==='musing'){clsSign('sign-t');S.loop=setTimeout(()=>{setExpr(k);S.loop=setTimeout(()=>{clsSign();step()},300+r*450)},sd);return}
+if(k==='real'||k==='musing'){clsSign('sign-t');S.loop=setTimeout(()=>{setExpr(k);S.loop=setTimeout(()=>{clsSign();step()},(300+r*450)*(S.easy?1.6:1))},sd);return}
 if(k==='fake'&&Math.random()<.6){clsSign('sign-f');S.loop=setTimeout(()=>{setExpr(k);S.loop=setTimeout(()=>{clsSign();step()},500+Math.random()*300)},sd*.55);return}
 clsSign();setExpr(k);S.loop=setTimeout(step,550+Math.random()*500)};
 step();
@@ -384,7 +386,7 @@ let cmp='';
 if(S.chal){const ch=S.chal,f0=scenes[0].ch.map(resolve)[ch.oi];
 cmp=`<p class="kick">撮り比べの結果</p><div class="cmp"><div><b>送ってくれた人</b>${ph(ch.bk)}${RL[ch.ri]}ランク・${EX[ch.bk].label}<q>${f0?f0.t:'（言葉が出なかった）'}</q></div><div><b>あなた</b>${ph(bestK)}${RL[ri]}ランク・${EX[bestK].label}<q>${S.first?S.first.t:'（言葉が出なかった）'}</q></div></div>`;S.chal=null;history.replaceState(null,'',location.href.split('#')[0])}
 const pages=[
-`${cmp}<p class="kick">撮影結果${S.adv?'（上級）':''}</p><div class="pols">${[0,1,2].map(i=>pol(S.shots[i])).join('')}</div><p class="rank">${R.rank}</p><p class="say">${C.name}「${SAY}」</p><p>${R.note}</p>${rallyHTML}<p class="stat">心のひらき ${100-S.t}%　／　いちばんいい一枚 ${best}点<br>選ばれる一言を選べた場面 ${good.length}／${scenes.length}${to?`　／　時間切れ ${to}回`:''}</p><div class="dare">同じ${C.name}を、友達や仕事仲間にも撮ってもらおう。最初の一言、あの人ならどう返す？<button class="go" id="dare">同じ人を友達に撮ってもらう</button></div><button class="shbtn" id="shb" style="margin-top:10px">結果を画像にしてシェアする</button>`,
+`${cmp}<p class="kick">撮影結果${S.adv?'（上級）':S.easy?'（入門）':''}</p><div class="pols">${[0,1,2].map(i=>pol(S.shots[i])).join('')}</div><p class="rank">${R.rank}</p><p class="say">${C.name}「${SAY}」</p><p>${R.note}</p>${rallyHTML}<p class="stat">心のひらき ${100-S.t}%　／　いちばんいい一枚 ${best}点<br>選ばれる一言を選べた場面 ${good.length}／${scenes.length}${to?`　／　時間切れ ${to}回`:''}</p><div class="dare">同じ${C.name}を、友達や仕事仲間にも撮ってもらおう。最初の一言、あの人ならどう返す？<button class="go" id="dare">同じ人を友達に撮ってもらう</button></div><button class="shbtn" id="shb" style="margin-top:10px">結果を画像にしてシェアする</button>`,
 `<p class="kick">TSUGUの撮影講評</p><p class="sub">今日のあなたは</p><h2>${TT[0]}</h2><p class="tt">${TT[1]}</p>${axHTML}${rv.map((x,i)=>`<p class="${i==2?'words':''}">${x}</p>`).join('')}`,
 `<p class="kick">全${S.log.length}場面のふりかえり</p><ol class="steps">${steps}</ol>`,
 `<p class="kick">もっと選ばれるためのヒント</p><p class="sub">${top.length?'いちばん伸ばすと効くのは':'今日のあなたは'}</p><h2>${T.n}</h2><p>${T.why}</p>`,
@@ -452,17 +454,17 @@ if(!id){const last=C&&C.id;let pool=CH.filter(c=>STAMP[c.id]!==0&&c.id!==last);i
 C=GD[id];S.seed=seed!==undefined?seed:Math.floor(Math.random()*2**31);rng=mul32(S.seed);buildPath();
 game.classList.remove('pre');$('title').style.display='none';$('res').hidden=true;$('modal').hidden=true;$('kar').hidden=true;
 S.t=C.start;S.i=0;S.log=[];S.flags=new Set();S.fo=[];S.first=null;meter();track('start',{seed:S.seed,chal:S.chal?1:0});showScene()}
-const go=adv=>{S.adv=adv;game.classList.toggle('adv',adv);if(S.chal)start(S.chal.id,S.chal.seed);else start()};
-$('startN').onclick=()=>go(false);$('startA').onclick=()=>go(true);$('kbtn').onclick=openKarte;
+const go=(adv,easy)=>{S.adv=adv;S.easy=!!easy;game.classList.toggle('adv',adv);if(S.chal)start(S.chal.id,S.chal.seed);else start()};
+$('startE').onclick=()=>go(false,true);$('startN').onclick=()=>go(false);$('startA').onclick=()=>go(true);$('kbtn').onclick=openKarte;
 function ready(){
 CH=ORDER.filter(id=>GD[id]).map(id=>GD[id]);
 CH.forEach(c=>{const im=new Image();im.onload=()=>{OK[c.id]=1;if(C===c)setExpr(S.cur);drawTitle()};im.onerror=()=>{OK[c.id]=0};im.src=IMG[c.id]});
-$('load').hidden=true;$('startN').disabled=false;$('startA').disabled=false;
+$('load').hidden=true;$('startE').disabled=false;$('startN').disabled=false;$('startA').disabled=false;
 S.chal=parseChal();
 if(S.chal){const c=GD[S.chal.id];$('chal').hidden=false;$('chal').innerHTML=`撮り比べの招待が届いています。<br>今日のお客さんは<b>${c.name}</b>。送ってくれた人の写真と最初の一言は、あなたが撮り終えたあとに見られます。`;$('startA').style.display='none'}
-drawTitle();window.__S=S;window.__start=(id,adv,seed)=>{S.adv=!!adv;game.classList.toggle('adv',!!adv);start(id,seed)};
+drawTitle();window.__S=S;window.__start=(id,adv,seed,easy)=>{S.adv=!!adv;S.easy=!!easy;game.classList.toggle('adv',!!adv);start(id,seed)};
 }
-game.classList.add('pre');$('startN').disabled=true;$('startA').disabled=true;meter();
+game.classList.add('pre');$('startE').disabled=true;$('startN').disabled=true;$('startA').disabled=true;meter();
 const P=window.GAME_PAGES;
 const asm=()=>{const L=(GD.__p||[]).slice().sort((a,b)=>a[1]-b[1]);L.forEach(([id,v,meta,sc])=>{if(meta){GD[id]=meta;meta.ph=sc.map(x=>[x])}else if(GD[id])sc.forEach((x,k)=>{if(x)GD[id].ph[k].push(x)})});delete GD.__p};
 if(P){const U=[];Object.keys(P).forEach(id=>[].concat(P[id]).forEach(u=>U.push(u)));Promise.all(U.map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=t.split('/*GD*/');new Function('GD',m.length>=3?m[1]:t)(GD)}))).then(()=>{asm();ready()}).catch(e=>{$('load').textContent='読み込みに失敗しました。ページを再読み込みしてください'})}else{asm();ready()}
